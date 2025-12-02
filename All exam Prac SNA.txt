@@ -1,0 +1,295 @@
+﻿*******************************************************************************************************************
+1. Write a program to compute the following for a given network using the NetworkX library. 
+	1. number of edges, 
+	2. number of nodes, 
+	3. degree of node, 
+	4. node with lowest degree,
+	5. the adjacency list, 
+	6. matrix of graphs 
+*******************************************************************************************************************
+
+
+import networkx as nx
+
+# Example graph
+G = nx.Graph()
+G.add_edges_from([(1,2), (2,3), (3,4), (4,1), (2,4)])
+
+
+print("Number of nodes:", G.number_of_nodes())
+print("Number of edges:", G.number_of_edges())
+
+
+# Degree of each node
+print("\nDegree of each node:")
+for node, deg in G.degree():
+    print(node, ":", deg)
+
+
+# Node with lowest degree
+min_node = min(G.degree(), key=lambda x: x[1])
+print("\nNode with lowest degree:", min_node)
+
+
+# Adjacency List
+print("\nAdjacency List:")
+for line in nx.generate_adjlist(G):
+    print(line)
+
+
+# Adjacency Matrix
+print("\nAdjacency Matrix:")
+matrix = nx.adjacency_matrix(G).todense()
+print(matrix)
+
+
+OUTPUT:-
+Number of nodes: 4
+Number of edges: 5
+
+Degree of each node:
+1 : 2
+2 : 3
+3 : 2
+4 : 3
+
+Node with lowest degree: (1, 2)
+
+Adjacency List:
+1 2 4
+2 3 4
+3 4
+4
+
+Adjacency Matrix:
+[[0 1 0 1]
+ [1 0 1 1]
+ [0 1 0 1]
+ [1 1 1 0]]
+
+
+
+
+
+***************************************************************************************************************************
+2. Write a program for Adjacency List, Adjacency Matrix. 
+***************************************************************************************************************************
+
+import networkx as nx
+
+G = nx.Graph()
+G.add_edges_from([(1,2), (2,3), (3,1)])
+
+adj_list = nx.to_dict_of_lists(G)  # dictionary of lists
+for node, neighbors in adj_list.items():
+    print(f"{node}: {neighbors}")
+
+
+print("\nAdjacency Matrix:")
+print(nx.adjacency_matrix(G).todense())
+
+
+OUTPUT:-
+
+1: [2, 3]
+2: [1, 3]
+3: [2, 1]
+
+Adjacency Matrix:
+[[0 1 1]
+ [1 0 1]
+ [1 1 0]]
+
+
+
+
+
+****************************************************************************************************************************
+3. Compute the following node level measures: i) Density; ii) Degree; iii) Reciprocity; iv) Transitivity v) Centralization; vi) Clustering. 
+****************************************************************************************************************************
+import networkx as nx
+
+G = nx.DiGraph()
+G.add_edges_from([(1,2), (2,1), (2,3), (3,1)])
+
+# Density
+print("Density:", nx.density(G))
+
+
+# Degree of nodes
+print("\nDegrees:")
+for n, d in G.degree():
+    print(n, ":", d)
+
+
+# Reciprocity
+print("\nReciprocity:", nx.reciprocity(G))
+
+
+# Transitivity
+print("Transitivity:", nx.transitivity(G))
+
+
+# Centralization (using degree centrality variance trick)
+deg_cent = nx.degree_centrality(G)
+centralization = max(deg_cent.values()) - sum(deg_cent.values())/len(deg_cent)
+print("Centralization:", centralization)
+
+
+# Clustering
+print("\nClustering Coefficients:")
+print(nx.clustering(G.to_undirected()))
+
+OUTPUT:-
+Density: 0.6666666666666666
+
+Degrees:
+1 : 3
+2 : 3
+3 : 2
+
+Reciprocity: 0.5
+Transitivity: 0.5
+Centralization: 0.16666666666666674
+
+Clustering Coefficients:
+{1: 1.0, 2: 1.0, 3: 1.0}
+
+
+
+***********************************************************************************************************************************
+4. Find factions in a network using two-mode data analysis
+***********************************************************************************************************************************
+
+import networkx as nx
+import matplotlib.pyplot as plt
+from networkx.algorithms import community
+from networkx.algorithms import bipartite
+
+
+# Step 1: Create a bipartite (two-mode) graph
+B = nx.Graph()
+actors = ["A1", "A2", "A3", "A4", "A5"]
+events = ["E1", "E2", "E3"]
+B.add_nodes_from(actors, bipartite=0)
+B.add_nodes_from(events, bipartite=1)
+edges = [
+    ("A1", "E1"), ("A2", "E1"), ("A3", "E1"),
+    ("A1", "E2"), ("A2", "E2"), ("A4", "E3"), ("A5", "E3")
+]
+B.add_edges_from(edges)
+
+
+# Step 2: Project bipartite graph onto actors
+actor_projection = bipartite.projected_graph(B, actors)
+
+
+# Step 3: Find factions (communities) in actor projection
+# Here using Girvan–Newman as an example
+comp = community.girvan_newman(actor_projection)
+
+
+# Extract first level partition
+factions = tuple(sorted(c) for c in next(comp))
+print("Factions (Actor groups):", factions)
+
+
+# Step 4: Visualize factions
+pos = nx.spring_layout(actor_projection, seed=42)
+colors = ["lightblue", "lightgreen", "lightpink", "orange"]
+
+
+plt.figure(figsize=(8,6))
+for i, group in enumerate(factions):
+    nx.draw_networkx_nodes(actor_projection, pos, nodelist=group,
+                           node_color=colors[i % len(colors)], label=f"Faction {i+1}")
+nx.draw_networkx_edges(actor_projection, pos, alpha=0.5)
+nx.draw_networkx_labels(actor_projection, pos)
+plt.title("Two-Mode Faction Analysis (projected onto Actors)")
+plt.legend()
+plt.show()
+
+
+OUTPUT:-
+Factions (Actor groups): (['A1'], ['A2', 'A3'], ['A4', 'A5'])
+
+  
+
+
+****************************************************************************************************************************
+5. Write a program to exhibit structural equivalence, automorphic equivalence, regular equivalence from a network. 
+*******************************************************************************************************************************
+
+import networkx as nx
+import matplotlib.pyplot as plt
+
+# --- Equivalence Functions ---
+def SE(G):   # Structural
+    return [(u,v) for u in G for v in G if u<v and set(G[u])==set(G[v])]
+def AE(G,u,v):   # Automorphic
+    return nx.is_isomorphic(G, nx.relabel_nodes(G,{u:v,v:u}))
+def RE(G,u,v):   # Regular
+    return G.degree(u)==G.degree(v)
+
+# --- Sample Graphs ---
+G1 = nx.Graph([("A","C"),("A","D"),("B","C"),("B","D")])                    # Structural
+G2 = nx.Graph([("X","Y"),("Y","Z"),("Z","X")])                              # Automorphic
+G3 = nx.Graph([("M1","a1"),("M1","a2"),("M2","b1"),("M2","b2")])            # Regular
+
+
+# --- Results ---
+print("Structural Equivalence:", SE(G1))
+print("Automorphic (X,Y):", AE(G2,"X","Y"))
+print("Regular (M1,M2):", RE(G3,"M1","M2"))
+
+
+# --- Visualization ---
+fig, ax = plt.subplots(1,3,figsize=(9,3))
+graphs = [(G1, "Structural"), (G2, "Automorphic"), (G3, "Regular")]
+
+
+for i,(G,title) in enumerate(graphs):
+    pos = nx.spring_layout(G,seed=3)
+    nx.draw(G,pos,with_labels=True,node_size=700,ax=ax[i])
+    ax[i].set_title(title)
+
+
+plt.tight_layout()
+plt.show()
+
+OUTPUT:-
+Structural Equivalence: [('A', 'B'), ('C', 'D')]
+Automorphic (X,Y): True
+Regular (M1,M2): True
+
+  
+*****************************************************************************************************************************
+6. Write a program to demonstrate Egocentric and sociocentric in a graph.
+************************************************************************************************************************
+
+import networkx as nx
+import matplotlib.pyplot as plt
+
+# Create full (sociocentric) graph
+G = nx.Graph()
+
+edges = [("A","B"),("A","C"),("B","C"),
+         ("C","D"),("D","E"),("E","F"),
+         ("C","F")]
+
+G.add_edges_from(edges)
+
+# -------- Sociocentric Network --------
+plt.figure(1)
+nx.draw(G, with_labels=True, node_size=1200)
+plt.title("Sociocentric Network")
+
+# -------- Egocentric Network --------
+ego = "C"   # select ego
+ego_graph = nx.ego_graph(G, ego)
+
+plt.figure(2)
+nx.draw(ego_graph, with_labels=True, node_color="lightgreen", node_size=1200)
+plt.title("Egocentric Network (Ego = C)")
+
+plt.show()

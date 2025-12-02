@@ -1,0 +1,45 @@
+****************************************************************************************************************************
+5. Write a program to exhibit structural equivalence, automorphic equivalence, regular equivalence from a network. 
+*******************************************************************************************************************************
+
+import networkx as nx
+import matplotlib.pyplot as plt
+
+# --- Equivalence Functions ---
+def SE(G):   # Structural
+    return [(u,v) for u in G for v in G if u<v and set(G[u])==set(G[v])]
+def AE(G,u,v):   # Automorphic
+    return nx.is_isomorphic(G, nx.relabel_nodes(G,{u:v,v:u}))
+def RE(G,u,v):   # Regular
+    return G.degree(u)==G.degree(v)
+
+# --- Sample Graphs ---
+G1 = nx.Graph([("A","C"),("A","D"),("B","C"),("B","D")])                    # Structural
+G2 = nx.Graph([("X","Y"),("Y","Z"),("Z","X")])                              # Automorphic
+G3 = nx.Graph([("M1","a1"),("M1","a2"),("M2","b1"),("M2","b2")])            # Regular
+
+
+# --- Results ---
+print("Structural Equivalence:", SE(G1))
+print("Automorphic (X,Y):", AE(G2,"X","Y"))
+print("Regular (M1,M2):", RE(G3,"M1","M2"))
+
+
+# --- Visualization ---
+fig, ax = plt.subplots(1,3,figsize=(9,3))
+graphs = [(G1, "Structural"), (G2, "Automorphic"), (G3, "Regular")]
+
+
+for i,(G,title) in enumerate(graphs):
+    pos = nx.spring_layout(G,seed=3)
+    nx.draw(G,pos,with_labels=True,node_size=700,ax=ax[i])
+    ax[i].set_title(title)
+
+
+plt.tight_layout()
+plt.show()
+
+OUTPUT:-
+Structural Equivalence: [('A', 'B'), ('C', 'D')]
+Automorphic (X,Y): True
+Regular (M1,M2): True

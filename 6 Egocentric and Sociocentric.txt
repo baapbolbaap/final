@@ -1,0 +1,31 @@
+  
+*****************************************************************************************************************************
+6. Write a program to demonstrate Egocentric and sociocentric in a graph.
+************************************************************************************************************************
+
+import networkx as nx
+import matplotlib.pyplot as plt
+
+# Create full (sociocentric) graph
+G = nx.Graph()
+
+edges = [("A","B"),("A","C"),("B","C"),
+         ("C","D"),("D","E"),("E","F"),
+         ("C","F")]
+
+G.add_edges_from(edges)
+
+# -------- Sociocentric Network --------
+plt.figure(1)
+nx.draw(G, with_labels=True, node_size=1200)
+plt.title("Sociocentric Network")
+
+# -------- Egocentric Network --------
+ego = "C"   # select ego
+ego_graph = nx.ego_graph(G, ego)
+
+plt.figure(2)
+nx.draw(ego_graph, with_labels=True, node_color="lightgreen", node_size=1200)
+plt.title("Egocentric Network (Ego = C)")
+
+plt.show()

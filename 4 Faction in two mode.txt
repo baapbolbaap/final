@@ -1,0 +1,56 @@
+***********************************************************************************************************************************
+4. Find factions in a network using two-mode data analysis
+***********************************************************************************************************************************
+
+import networkx as nx
+import matplotlib.pyplot as plt
+from networkx.algorithms import community
+from networkx.algorithms import bipartite
+
+
+# Step 1: Create a bipartite (two-mode) graph
+B = nx.Graph()
+actors = ["A1", "A2", "A3", "A4", "A5"]
+events = ["E1", "E2", "E3"]
+B.add_nodes_from(actors, bipartite=0)
+B.add_nodes_from(events, bipartite=1)
+edges = [
+    ("A1", "E1"), ("A2", "E1"), ("A3", "E1"),
+    ("A1", "E2"), ("A2", "E2"), ("A4", "E3"), ("A5", "E3")
+]
+B.add_edges_from(edges)
+
+
+# Step 2: Project bipartite graph onto actors
+actor_projection = bipartite.projected_graph(B, actors)
+
+
+# Step 3: Find factions (communities) in actor projection
+# Here using Girvan–Newman as an example
+comp = community.girvan_newman(actor_projection)
+
+
+# Extract first level partition
+factions = tuple(sorted(c) for c in next(comp))
+print("Factions (Actor groups):", factions)
+
+
+# Step 4: Visualize factions
+pos = nx.spring_layout(actor_projection, seed=42)
+colors = ["lightblue", "lightgreen", "lightpink", "orange"]
+
+
+plt.figure(figsize=(8,6))
+for i, group in enumerate(factions):
+    nx.draw_networkx_nodes(actor_projection, pos, nodelist=group,
+                           node_color=colors[i % len(colors)], label=f"Faction {i+1}")
+nx.draw_networkx_edges(actor_projection, pos, alpha=0.5)
+nx.draw_networkx_labels(actor_projection, pos)
+plt.title("Two-Mode Faction Analysis (projected onto Actors)")
+plt.legend()
+plt.show()
+
+
+OUTPUT:-
+Factions (Actor groups): (['A1'], ['A2', 'A3'], ['A4', 'A5'])
+
